@@ -575,6 +575,10 @@ class Handler(BaseHTTPRequestHandler):
                 store.require(user,True)
                 return self.send(store.export_backup(),headers={'Content-Disposition':'attachment; filename="pigledger-'+VERSION+'-'+date.today().isoformat()+'.json"'})
             if path=='/api/import' and method=='POST':return self.send(store.import_backup(user,self.body()))
+            if path=='/api/weighing-import/preview' and method=='POST':
+                from .weighing_workbook import preview_weighing_workbook
+                store.require(user)
+                return self.send(preview_weighing_workbook(self.body().get('base64')))
             if path=='/api/workbook/preview' and method=='POST':
                 store.require(user,True)
                 cleaned=store.validate('workbooks',self.body(),store.snapshot(include_source=False),user)
