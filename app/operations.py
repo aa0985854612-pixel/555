@@ -122,6 +122,8 @@ def save_weighing(store,user,payload,key):
         if existing:
             if any(r.get('session_fingerprint')!=fp or r['created_by']!=user['id'] for r in existing):raise Problem('revision_conflict',409)
             return {'session_id':sid,'ids':[r['id'] for r in existing],'already_saved':True}
+        if payload.get('reject_existing_day') is True and any(r.get('batch_id')==payload.get('batch_id') and r.get('date')==payload.get('date') for r in data['weights']):
+            raise Problem('weighing_day_exists',409)
         no=1+max([r.get('session_number',0) for r in stored if r['batch_id']==payload.get('batch_id')]+[0]);ids=[]
         for i,pen in enumerate(pens):
             values={k:payload[k] for k in ('date','batch_id','age_days','sampling','note','representative') if k in payload};values.update({k:pen[k] for k in ('pen','section','individual_kg','count','total_kg') if k in pen})
