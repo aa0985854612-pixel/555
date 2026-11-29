@@ -930,3 +930,5 @@ body [hidden] { display: none !important; }
 .vaccine-dose h4{margin:0;font-size:1rem}
 .vaccine-dose label{min-width:0}
 #vaccine-form fieldset>.primary{margin-top:14px}
+#feed-copy-dialog{width:min(640px,calc(100vw - 24px));max-height:90dvh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:#fff;color:#243247}
+#feed-copy-dialog .section-row{gap:12px} .feed-copy-group{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:10px}.feed-copy-group h3{margin:0 0 8px}.feed-copy-group textarea{display:block;width:100%;min-height:7em;resize:vertical;white-space:pre-wrap;margin-bottom:8px;font-size:16px}.feed-copy-group button{max-width:100%}
