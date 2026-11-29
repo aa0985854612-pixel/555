@@ -98,6 +98,7 @@ async function retryPending(){
   if(request.path.startsWith('/api/feed-drafts'))document.dispatchEvent(new CustomEvent('pigledger:feed-draft-saved',{detail:result}));
   if(request.path==='/api/quick-records/save')document.dispatchEvent(new CustomEvent('pigledger:quick-saved',{detail:result}));
   if(request.path==='/api/feed-orders/bulk-apply')document.dispatchEvent(new CustomEvent('pigledger:feed-bulk-saved',{detail:result}));
+  if(request.path==='/api/feed-order-apply')document.dispatchEvent(new CustomEvent('pigledger:feed-order-saved',{detail:result}));
   if(request.path.startsWith('/api/vaccine_plans'))document.dispatchEvent(new CustomEvent('pigledger:vaccine-saved',{detail:result}));
   if(request.path==='/api/batch-settings/apply')document.dispatchEvent(new CustomEvent('pigledger:batch-settings-saved',{detail:result}));
   if(request.path==='/api/weighings'||/^\/api\/weights(?:\/|$)/.test(request.path))document.dispatchEvent(new CustomEvent('pigledger:weighing-saved',{detail:{session_id:result.session_id||null,id:result.id||null}}));
