@@ -28,6 +28,11 @@ class RedesignTests(unittest.TestCase):
  def test_session_id_conflict_does_not_overwrite(self):
   p=self.job();save_weighing(self.store,self.staff,p,str(uuid.uuid4()));p['pens'][0]['individual_kg']=[60]
   with self.assertRaises(Problem):save_weighing(self.store,self.staff,p,str(uuid.uuid4()))
+ def test_import_duplicate_guard_is_atomic_and_does_not_change_manual_weighings(self):
+  save_weighing(self.store,self.staff,self.job(),str(uuid.uuid4()))
+  with self.assertRaises(Problem) as error:save_weighing(self.store,self.staff,self.job(reject_existing_day=True),str(uuid.uuid4()))
+  self.assertEqual(error.exception.code,'weighing_day_exists');self.assertEqual(len(self.store.snapshot()['weights']),2)
+  save_weighing(self.store,self.staff,self.job(),str(uuid.uuid4()));self.assertEqual(len(self.store.snapshot()['weights']),4)
  def test_new_session_numbers_survive_voids_and_same_date(self):
   a=save_weighing(self.store,self.admin,self.job(),str(uuid.uuid4()));self.void('weights',a['ids'][0]);self.void('weights',a['ids'][1]);b=save_weighing(self.store,self.admin,self.job(),str(uuid.uuid4()));self.assertEqual(b['session_number'],2)
  def test_viewer_cannot_save_weighing_or_preview_void(self):
