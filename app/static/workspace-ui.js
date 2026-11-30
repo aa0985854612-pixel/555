@@ -576,7 +576,7 @@
     if (shortcut) {
       $(".content .page-heading").before(shortcut);
       const pig = document.createElement("img");
-      pig.src = "/repair-pig-v2.1.2.png";
+      pig.src = "/repair-pig-chibi.png";
       pig.alt = "";
       pig.width = pig.height = 64;
       pig.setAttribute("aria-hidden", "true");
