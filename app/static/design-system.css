@@ -783,10 +783,6 @@
     flex: 0 0 64px;
     object-fit: contain;
   }
-  .home-report-shortcut a:nth-child(2) img {
-    object-fit: cover;
-    border-radius: 8px;
-  }
   .home-report-shortcut a > span:last-child {
     margin-left: auto;
   }
