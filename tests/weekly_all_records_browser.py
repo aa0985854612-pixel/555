@@ -76,6 +76,11 @@ with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{'FEED_ORDERS_AR
    assert stats['cumulative']['survival']==97
    assert stats['cumulative']['dead']==1 and stats['cumulative']['culled']==2
    colours=page.evaluate('colourDraws')
+   for week in (4,10,16,17,29,30,31,32):
+    assert any(d['text']==f'{week}w' and d['font'].startswith(('700 ', '800 ', 'bold ')) for d in colours),week
+   for label in ('第一次施打日期','PR','APP'):
+    assert any(d['text']==label and d['font'].startswith(('700 ', '800 ', 'bold ')) for d in colours),label
+   assert any(d['text']=='7/17' and 283<d['y']<307 and d['font'].startswith(('700 ', '800 ', 'bold ')) for d in colours)
    reminders=[d for d in colours if 704<d['y']<762 and d['text'] in ('安排棟舍','豬隻秤重','安排空白料','起始日','開始出豬')]
    assert [d['text'] for d in reminders].count('安排棟舍')==2
    assert [d['text'] for d in reminders].count('豬隻秤重')==2

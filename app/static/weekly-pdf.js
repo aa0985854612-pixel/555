@@ -254,7 +254,7 @@ async function renderNancyWeeklyPdf(model,scale){
  function drawLines(lines,x,y,width,height,{size=12,align='left',color=black,bold=false}={}){
   if(!lines.length)return;
   size=Math.min(size,(height-2)/(lines.length*1.22));
-  ctx.font=`${bold?700:400} ${size}px ${family}`;
+  ctx.font=`${bold?800:700} ${size}px ${family}`;
   ctx.fillStyle=color;
   ctx.textAlign=align;
   ctx.textBaseline='top';
@@ -276,7 +276,7 @@ async function renderNancyWeeklyPdf(model,scale){
   {top:193,bottom:223,columns:[['入場頭數',4,160],['入場日期',5,191],['入場日齡',6,162],['入場均重',7,166]]}
  ];
  ctx.strokeStyle=black;
- ctx.lineWidth=.9;
+ ctx.lineWidth=1.25;
  ctx.beginPath();
  ctx.moveTo(66,193);ctx.lineTo(745,193);
  for(const {top,bottom,columns} of headerRows){
@@ -302,7 +302,7 @@ async function renderNancyWeeklyPdf(model,scale){
     }else{
      lines=[...new Set(entries.map(entry=>shortDate(entry.meanDate||entry.date)+' '+(entry.mean==null?'—':entry.mean+' kg')))];
     }
-    ctx.font=`600 13px ${family}`;
+    ctx.font=`800 13px ${family}`;
     const labelWidth=ctx.measureText(label+'：').width+2;
     drawLines([label+'：'],x+5,top,labelWidth,bottom-top,{size:13,bold:true});
     drawLines(lines,x+5+labelWidth,top,width-labelWidth-12,bottom-top,{size:12});
@@ -314,8 +314,10 @@ async function renderNancyWeeklyPdf(model,scale){
  }
  ctx.stroke();
 
- // The source places the selected barns in the finishing-stage header.
+ // Repaint both stage headings with the same heavier type as the form.
  const barnNames=model.basics[8]?.[1]||'';
+ ctx.fillStyle='#fff';ctx.fillRect(126,224,379,28);
+ drawLines(['保育段棟舍：'],127,224,377,28,{size:13,align:'center'});
  ctx.fillStyle='#fff';ctx.fillRect(508,224,235,28);
  drawLines(['肉豬段棟舍：'+barnNames],510,224,232,28,{size:13,align:'center'});
 
@@ -327,7 +329,7 @@ async function renderNancyWeeklyPdf(model,scale){
  ];
  function panel(x,y,width,height,fill='#fff'){
   ctx.fillStyle=fill;ctx.fillRect(x,y,width,height);
-  ctx.strokeStyle=black;ctx.lineWidth=.9;ctx.strokeRect(x,y,width,height);
+  ctx.strokeStyle=black;ctx.lineWidth=1.25;ctx.strokeRect(x,y,width,height);
  }
  function leftLabel(lines,top,bottom){
   panel(66,top,59,bottom-top,'#f4f4f4');
@@ -360,12 +362,11 @@ async function renderNancyWeeklyPdf(model,scale){
  for(const {week,x,y,headerTop,notesBottom} of sections){
   const band=bands.find(band=>band.firstWeek===week);
   leftLabel(['週期'],headerTop,y[0]);
-  if(week===17){
-   for(let column=0;column<x.length-1;column++){
-    const width=x[column+1]-x[column];
-    panel(x[column],headerTop,width,y[0]-headerTop);
-    drawLines([String(week+column)+'w'],x[column],headerTop,width,y[0]-headerTop,{size:15,bold:true,align:'center'});
-   }
+  const weekTop=week===4?253:headerTop;
+  for(let column=0;column<x.length-1;column++){
+   const width=x[column+1]-x[column];
+   panel(x[column],weekTop,width,y[0]-weekTop);
+   drawLines([String(week+column)+'w'],x[column],weekTop,width,y[0]-weekTop,{size:15,bold:true,align:'center'});
   }
   for(const [rowIndex,label] of rowLabels.entries()){
    if(week===4&&rowIndex===4)continue;
@@ -436,7 +437,7 @@ async function renderNancyWeeklyPdf(model,scale){
   function flow(size,columns){
    const lines=[],columnWidth=width/columns;
    for(const {value,bold,color} of items){
-    ctx.font=`${bold?700:400} ${size}px ${family}`;
+    ctx.font=`${bold?800:700} ${size}px ${family}`;
     let line='';
     for(const char of value){
      if(line&&ctx.measureText(line+char).width>columnWidth-5){
@@ -467,6 +468,17 @@ async function renderNancyWeeklyPdf(model,scale){
  drawLines([model.shipping_title],364,762,380,30,{bold:true,size:17,align:'center'});
  panel(363,792,382,285);
  fitNotes(model.shipping_notes.map(value=>({value})),370,801,367,268,14);
+
+ // Redraw the vaccine labels so the source image's light text matches the grid.
+ panel(66,1007,297,29);
+ drawLines(['疫苗施打計畫'],67,1007,295,29,{size:17,bold:true,align:'center'});
+ for(const [x,width,label] of [[66,154,'疫苗施打計畫'],[220,48,'PR'],[268,47,'APP'],[315,48,'']]){
+  panel(x,1036,width,27);if(label)drawLines([label],x+1,1036,width-2,27,{size:14,bold:true,align:'center'});
+ }
+ for(const [top,bottom,label] of [[1063,1089,'第一次施打日期'],[1089,1113,'用藥瓶數'],[1113,1137,'第二次施打日期'],[1137,1162,'用藥瓶數']]){
+  panel(66,top,154,bottom-top);
+  drawLines([label],67,top,152,bottom-top,{size:13,bold:true,align:'center'});
+ }
 
  // PR and APP retain separate dates, bottle counts and completion states.
  const plans=new Map((model.vaccinePlans||[]).filter(plan=>plan.scope!=='cohort').map(plan=>[plan.batch_id,plan]));
@@ -540,7 +552,7 @@ async function renderNancyWeeklyPdf(model,scale){
  gridLine(363,792,745,792);
  gridLine(363,1077,745,1077);
  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineJoin='miter';ctx.stroke();
- ctx.strokeStyle=black;ctx.lineWidth=.9;ctx.stroke();
+ ctx.strokeStyle=black;ctx.lineWidth=1.25;ctx.stroke();
 
 
  // A second A4 carries the supporting entries, including records beyond 32 weeks.
