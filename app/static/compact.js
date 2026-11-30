@@ -5,6 +5,7 @@ Object.assign(words,{
  newMovement:['豬隻登記','Ghi đàn heo'],movementExtras:['備註與其他資料（選填）','Ghi chú và thông tin khác (tùy chọn)'],
  cumulativeCulledShort:['淘汰','Loại'],
  openReportForm:['線上維修單','Phiếu sửa chữa trực tuyến'],
+ openPigForm:['💊藥品領用登記','💊 Đăng ký nhận thuốc'],
  groupedSetup:['按批次設定','Cài đặt theo lứa'],groupedHint:['同批各棟集中在一起；點批次展開，再選棟舍編輯。','Các chuồng cùng lứa nằm chung; mở lứa rồi chọn chuồng để sửa.'],findBatch:['找批次／棟舍','Tìm lứa / chuồng'],newBatch:['新增單棟批次','Thêm lứa tại chuồng'],batchDetailsShort:['其他批次資料','Thông tin lứa khác'],entryMeanShort:['入場均重（kg／隻）','TB nhập (kg/con)'],knownEntry:['已填進場','Số nhập đã ghi'],missingBarns:['棟待補','chuồng cần bổ sung'],barnCount:['棟','chuồng'],editHere:['正在編輯','Đang sửa'],saveBeforeSwitch:['請先儲存或取消目前修改，再切換棟舍。','Lưu hoặc hủy thay đổi hiện tại trước khi chuyển chuồng.'],otherSettings:['其他設定','Cài đặt khác'],dailyOverview:['全場總覽','Tổng quan trại'],dailyEntry:['登記','Ghi chép'],currentHeadsShort:['存欄','Tồn đàn'],cumulativeDeadShort:['死亡','Chết'],cumulativeSoldShort:['出豬','Xuất'],survivalShort:['育成率','Tỷ lệ sống'],overviewHint:['每列一棟；點棟舍即可登記。死亡、出豬與淘汰為該批進場至今日累計；出豬只計正常出豬，淘汰另外列出。未知資料顯示 —。','Mỗi dòng một chuồng; chạm tên để ghi. Chết, xuất bán và loại thải lũy kế từ ngày nhập lứa đến hôm nay; xuất bán chỉ tính bán thường, loại thải ghi riêng. Chưa rõ hiển thị —.'],noMatchingBatch:['沒有符合的批次，可改選全部或搜尋其他棟舍。','Không có lứa phù hợp; chọn tất cả hoặc tìm chuồng khác.'],createBarnShort:['新增／編輯棟舍','Thêm / sửa chuồng'],batchSavedHint:['每棟分別儲存；不會連帶更改同批其他棟。','Lưu riêng từng chuồng; không thay đổi các chuồng khác cùng lứa.'],queryConditions:['查詢條件','Điều kiện lọc']
 });
 Object.assign(words,{
@@ -122,7 +123,7 @@ build=()=>{
  const overview=document.createElement('section');overview.id='daily-overview';overview.hidden=true;
  for(const child of Array.from(daily.children)){if(child.id!=='daily-switch'&&child.id!=='daily-entry')overview.append(child);}
  daily.append(overview);
- daily.insertAdjacentHTML('afterbegin',`<div class="home-report-shortcut"><a href="https://docs.google.com/forms/d/e/1FAIpQLSezmKVeQHdtyOB4mSTq0LgRAq2Pf_on9ZVsc6Kpl3HjU-1fUQ/viewform" target="_blank" rel="noopener noreferrer">${txt('openReportForm')}<span aria-hidden="true">↗</span></a></div>`);
+ daily.insertAdjacentHTML('afterbegin',`<div class="home-report-shortcut"><a href="https://docs.google.com/forms/d/e/1FAIpQLSezmKVeQHdtyOB4mSTq0LgRAq2Pf_on9ZVsc6Kpl3HjU-1fUQ/viewform" target="_blank" rel="noopener noreferrer">${txt('openReportForm')}<span aria-hidden="true">↗</span></a><a href="https://docs.google.com/forms/d/e/1FAIpQLSdrAFh1XdInCOBf1z0Q6nBzu22kOrMt1Ah2X3yPFz6bMS9M5Q/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer"><img src="/pig-form-photo.jpg" alt="" aria-hidden="true" width="64" height="64">${txt('openPigForm')}<span aria-hidden="true">↗</span></a></div>`);
  $$('.filters').forEach(f=>f.classList.add('compact-filter'));
 };
 function canSwitch(id){
