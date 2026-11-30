@@ -276,7 +276,7 @@ async function renderNancyWeeklyPdf(model,scale){
   {top:193,bottom:223,columns:[['入場頭數',4,160],['入場日期',5,191],['入場日齡',6,162],['入場均重',7,166]]}
  ];
  ctx.strokeStyle=black;
- ctx.lineWidth=1.25;
+ ctx.lineWidth=1.8;
  ctx.beginPath();
  ctx.moveTo(66,193);ctx.lineTo(745,193);
  for(const {top,bottom,columns} of headerRows){
@@ -329,7 +329,7 @@ async function renderNancyWeeklyPdf(model,scale){
  ];
  function panel(x,y,width,height,fill='#fff'){
   ctx.fillStyle=fill;ctx.fillRect(x,y,width,height);
-  ctx.strokeStyle=black;ctx.lineWidth=1.25;ctx.strokeRect(x,y,width,height);
+  ctx.strokeStyle=black;ctx.lineWidth=1.8;ctx.strokeRect(x,y,width,height);
  }
  function leftLabel(lines,top,bottom){
   panel(66,top,59,bottom-top,'#f4f4f4');
@@ -392,7 +392,7 @@ async function renderNancyWeeklyPdf(model,scale){
      });
     }else{
      drawLines(parts,x[column],top,width,height,{
-      size:feed?feedSize:12,align:feed?'left':'center',color:row.color,bold:feed||row.bold
+      size:feed?feedSize:(rowIndex===1||rowIndex===2?14:12),align:feed?'left':'center',color:row.color,bold:feed||row.bold||rowIndex===1||rowIndex===2
      });
     }
    }
@@ -417,7 +417,7 @@ async function renderNancyWeeklyPdf(model,scale){
  model.totals.forEach(([,value],index)=>{
   if(!value)return;
   const [top,bottom]=totalRows[index];
-  drawLines([value],269,top,72,bottom-top,{align:'center',bold:true,color:model.total_colors[index]});
+  drawLines([value],269,top,72,bottom-top,{align:'center',size:index<2?14:12,bold:true,color:model.total_colors[index]});
  });
  panel(268,952,95,23,'#f4f4f4');
  drawLines(['育成率'],269,952,93,23,{align:'center',size:16,bold:true});
@@ -552,7 +552,7 @@ async function renderNancyWeeklyPdf(model,scale){
  gridLine(363,792,745,792);
  gridLine(363,1077,745,1077);
  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineJoin='miter';ctx.stroke();
- ctx.strokeStyle=black;ctx.lineWidth=1.25;ctx.stroke();
+ ctx.strokeStyle=black;ctx.lineWidth=1.8;ctx.stroke();
 
 
  // A second A4 carries the supporting entries, including records beyond 32 weeks.
