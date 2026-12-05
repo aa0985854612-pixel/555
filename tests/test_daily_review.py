@@ -4,7 +4,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from app.store import Store, Problem
 from app.domain import herd
-from app.review import daily_review, data_quality, check_coverage
+from app.review import daily_review, daily_week_overview, data_quality, check_coverage
 from app.server import client_snapshot, statistics
 from legacy_fixture import workbook_fixture
 
@@ -17,6 +17,18 @@ class DailyReviewTests(unittest.TestCase):
  def add(self,kind,**body):return self.store.mutate(self.admin,kind,body,str(uuid.uuid4()))
  def check(self,user=None,**extra):return self.store.mutate(user or self.staff,'daily_checks',{'batch_id':self.batch['id'],'date':'2026-01-02','status':'no_deaths'}|extra,str(uuid.uuid4()))
  def report(self):return daily_review(self.store.snapshot(),'2026-01-02')
+ def test_week_overview_matches_each_daily_review_across_year_boundary(self):
+  self.add('movements',batch_id=self.batch['id'],date='2026-01-01',type='death',quantity=2)
+  self.add('movements',batch_id=self.batch['id'],date='2026-01-02',type='sale',quantity=5)
+  self.add('movements',batch_id=self.batch['id'],date='2026-01-02',type='cull',quantity=1)
+  data=self.store.snapshot();before=copy.deepcopy(data);week=daily_week_overview(data,'2026-01-02')
+  self.assertEqual((week['start'],week['end']),('2025-12-27','2026-01-02'))
+  self.assertEqual(len(week['days']),7)
+  for row in week['days']:
+   daily=daily_review(data,row['date']);self.assertEqual(row['totals'],daily['totals']);self.assertEqual(row['count'],len(daily['events']))
+  self.assertEqual(week['days'][-2]['totals']['death'],2)
+  self.assertEqual(week['days'][-1]['totals'],{'death':0,'sale':5,'cull':1})
+  self.assertEqual(week['days'][0]['count'],0);self.assertEqual(data,before)
  def test_no_record_not_zero_and_sales_do_not_confirm_patrol(self):
   self.assertEqual(self.report()['rows'][0]['status'],'not_reported')
   self.add('movements',batch_id=self.batch['id'],date='2026-01-02',type='sale',quantity=5)
