@@ -5,13 +5,14 @@ Object.assign(words,{
  dailyReview:['當日核對','Đối chiếu trong ngày'],reviewHint:['以下是已登記數量；沒有紀錄不代表零死亡。','Số đã ghi; không có bản ghi không có nghĩa là không chết.'],patrolReview:['巡場確認','Xác nhận kiểm tra'],noDeathsChecked:['已巡場、無死亡','Đã kiểm tra, không chết'],notReported:['尚未回報','Chưa báo cáo'],deathRecorded:['已登記死亡','Đã ghi heo chết'],unresolvedDaily:['來源待核對','Cần đối chiếu nguồn'],confirmNoDeaths:['確認無死亡','Xác nhận không chết'],cancelCheck:['撤銷確認','Hủy xác nhận'],cancelCheckReason:['撤銷無死亡確認的原因','Lý do hủy xác nhận không chết'],confirmCheckLabel:['請確認已巡查此棟，當日確實沒有死亡。','Xác nhận đã kiểm tra chuồng và ngày này không có heo chết.'],checkNote:['只確認所選日期、棟舍及批次；不會更動頭數。','Chỉ xác nhận ngày, chuồng và lứa này; không đổi tồn đàn.'],recordedToday:['當日已登記','Đã ghi trong ngày'],noDailyRecords:['這天尚無異動紀錄','Chưa ghi biến động ngày này'],moreDaily:['其他當日紀錄','Các bản ghi khác trong ngày'],checkSuperseded:['已補登死亡，原無死亡確認已失效','Đã bổ sung heo chết; xác nhận không chết trước đây hết hiệu lực'],qualityTitle:['待補／待核對資料','Dữ liệu cần bổ sung / đối chiếu'],qualityHint:['依可靠資料列出缺項，不會自動猜填或更動存欄。','Liệt kê thiếu sót từ dữ liệu đáng tin; không đoán hay tự đổi tồn đàn.'],qualityActive:['目前在養批次','Lứa đang nuôi'],qualitySources:['來源與歸屬待核對','Nguồn và phân bổ cần đối chiếu'],qualityNoGaps:['目前沒有列出的待補項目','Hiện không có mục cần bổ sung'],qualityGoEdit:['前往補正','Bổ sung'],qualityGoHistory:['查看來源歷史','Xem lịch sử nguồn'],qualityReason:['待補原因','Lý do cần bổ sung'],missing_entry_count:['單棟進場頭數待補','Thiếu số nhập riêng chuồng'],missing_entry_mean:['入場均重待補','Thiếu cân nặng TB lúc nhập'],missing_age:['日齡／週齡基準待補','Thiếu căn cứ tuổi'],missing_death_allocation:['單棟累計死亡分配待補','Thiếu phân bổ chết lũy kế theo chuồng'],stock_basis_pending:['完整進出資料或整批合計未能核對，暫保留原存欄','Chưa đối chiếu đủ biến động hoặc tổng lứa; giữ tồn đàn gốc'],missing_stock:['存欄依據待核對','Cần đối chiếu tồn đàn'],stock_exceeds_entry:['存欄大於已知進場分母，需核對進場、轉入或盤點','Tồn đàn vượt mẫu số nhập đã biết; đối chiếu nhập, chuyển hoặc kiểm kê'],missing_date:['缺日期','Thiếu ngày'],missing_barn_allocation:['缺可靠棟舍／批次分配','Thiếu phân bổ chuồng / lứa đáng tin'],source_mean_only:['只有來源均重，缺樣本頭數','Chỉ có TB nguồn, thiếu số mẫu'],source_conflict:['新版來源與App有待核對差異','Nguồn mới khác App, cần đối chiếu'],unassigned_feed:['叫料尚未指定棟舍／批次','Đặt cám chưa gán chuồng / lứa'],coverageDisclaimer:['未回報不代表無死亡；死亡數僅表示已登記數量。','Chưa báo cáo không có nghĩa là không chết; số chết chỉ là số đã ghi.'],coverageTitle:['巡場回報涵蓋','Phạm vi báo cáo kiểm tra'],coverageHint:['僅計目前在養批次、來源基準日之後的棟批日；有死亡紀錄不等於已完成整日巡場。歷史未確認的零值不能當作無死亡證明。','Chỉ tính ngày-chuồng-lứa đang nuôi sau mốc nguồn; có bản ghi chết không đồng nghĩa đã kiểm tra cả ngày. Số 0 lịch sử chưa xác nhận không chứng minh không chết.'],batchDays:['棟批日','ngày-chuồng-lứa'],checkConfirm:['確認巡場結果','Xác nhận kết quả kiểm tra'],checkCancelHeading:['撤銷巡場確認','Hủy xác nhận kiểm tra']
 });
 Object.assign(words,{
+ dailyWeekOverview:['每日總覽（最近 7 天）','Tổng quan 7 ngày'],dailyWeekHint:['顯示所選日期及之前 6 天的已登記數量；點日期可查看當日明細。沒有紀錄不代表零死亡。','Hiển thị số đã ghi trong ngày chọn và 6 ngày trước; chọn ngày để xem chi tiết. Không có bản ghi không có nghĩa là không chết.'],dailyWeekEmpty:['無紀錄','Chưa ghi'],dailyWeekDate:['日期','Ngày'],
  bulkNoDeaths:['全部回報無死豬','Báo cáo tất cả không có heo chết'],bulkCheckHeading:['確認全部回報範圍','Xác nhận phạm vi báo cáo tất cả'],bulkCheckHint:['請確認已巡查以下全部棟舍，所選日期確實無死亡；已有死亡、已確認或資料待核對的棟批會略過。','Xác nhận đã kiểm tra tất cả chuồng dưới đây và không chết trong ngày đã chọn; bỏ qua chuồng-lứa có heo chết, đã xác nhận hoặc cần đối chiếu.'],bulkIncluded:['本次回報','Báo cáo lần này'],bulkSkipped:['自動略過','Tự bỏ qua'],bulkEmpty:['目前沒有可回報的棟批','Hiện không có chuồng-lứa có thể báo cáo'],bulkScopeCount:['棟批','chuồng-lứa'],other_owner:['原確認需由本人或管理員處理','Xác nhận cũ cần người tạo hoặc quản trị xử lý'],outside_check_period:['非可確認日期／批次','Không thuộc ngày / lứa có thể xác nhận']
 });
 Object.assign(errorWords,{daily_preview_changed:['資料已更新，請重新按「全部回報無死豬」核對範圍。','Dữ liệu đã đổi; nhấn báo cáo tất cả lần nữa để đối chiếu.'],
  daily_death_conflict:['已有死亡或未分配死亡資料，不能確認無死亡；請重新核對。','Đã có dữ liệu chết hoặc chưa phân bổ; không thể xác nhận không chết.'],daily_check_exists:['此棟這天已有確認紀錄，請重新讀取。','Chuồng này đã có xác nhận ngày này; tải lại.'],future_daily_check:['不能預先確認未來日期的巡場。','Không thể xác nhận kiểm tra ngày tương lai.'],check_legacy_period:['此日屬於來源基準期間，請核對原始歷史。','Ngày thuộc kỳ nguồn; đối chiếu lịch sử gốc.'],check_reason_required:['請填寫撤銷原因。','Nhập lý do hủy.'],daily_check_identity_locked:['巡場確認的日期與批次不可直接改動；請撤銷後另行確認。','Không đổi trực tiếp ngày / lứa xác nhận; hủy rồi xác nhận lại.']
 });
 const base={build,renderHome,renderSettings,persistPending,statHTML,renderCurrent};
-let requestNo=0,checkDraft=null;
+let requestNo=0,weekRequestNo=0,checkDraft=null;
 const editable=r=>me?.role==='admin'||(me?.role==='staff'&&r.created_by===me.id);
 const statusWord=s=>({no_deaths:'noDeathsChecked',death_recorded:'deathRecorded',not_reported:'notReported',unresolved:'unresolvedDaily'}[s]);
 function pendingButtons(){
@@ -20,10 +21,12 @@ function pendingButtons(){
 persistPending=()=>{base.persistPending();pendingButtons();};
 build=()=>{
  base.build();
- $('#daily-entry').insertAdjacentHTML('afterend',`<section class="card daily-review" id="daily-review"><div class="review-heading"><h2>${txt('dailyReview')}</h2><label><span class="sr-only">${txt('date')}</span><input type="date" id="review-date" value="${today()}" aria-label="${esc(t('date'))}"></label></div><div id="review-body" aria-live="polite"></div></section>`);
+ $('#daily-entry').insertAdjacentHTML('afterend',`<section class="card daily-review" id="daily-review"><div class="review-heading"><h2>${txt('dailyReview')}</h2><label><span class="sr-only">${txt('date')}</span><input type="date" id="review-date" value="${today()}" aria-label="${esc(t('date'))}"></label></div><details id="daily-week"><summary>${txt('dailyWeekOverview')}</summary><p class="hint">${txt('dailyWeekHint')}</p><div id="daily-week-body" aria-live="polite"></div></details><div id="review-body" aria-live="polite"></div></section>`);
 
  document.body.insertAdjacentHTML('beforeend',`<dialog id="check-dialog"><h2 id="check-heading"></h2><p id="check-scope"></p><p id="check-instruction"></p><div id="check-bulk-scope"></div><label id="check-reason-label" hidden>${txt('cancelCheckReason')}<input id="check-reason" maxlength="500" autocomplete="off"></label><p class="hint">${txt('checkNote')}</p><div class="actions"><button type="button" id="check-close">${txt('cancel')}</button><button type="button" class="primary" id="check-save">${txt('confirmNoDeaths')}</button></div></dialog>`);
  $('#review-date').onchange=()=>{if(!$('#review-date').value)return;renderDaily();};
+ $('#daily-week').addEventListener('toggle',()=>{if($('#daily-week').open)renderDailyWeek();});
+ $('#daily-week').addEventListener('click',e=>{const button=e.target.closest('[data-week-day]');if(!button)return;$('#review-date').value=button.dataset.weekDay;renderDaily({reveal:true});});
  $('#movement-form [name=date]').addEventListener('change',()=>{$('#review-date').value=val($('#movement-form'),'date');renderDaily();});
  document.addEventListener('pigledger:quick-saved',e=>{
   const result=e.detail;
@@ -33,7 +36,7 @@ build=()=>{
   $('#review-date').value=result.record.date;
   renderDaily({reveal:true});
  });
- document.addEventListener('pigledger:logout',()=>{$('#check-dialog').close();checkDraft=null;renderDaily.latest=null;++requestNo;});
+ document.addEventListener('pigledger:logout',()=>{$('#check-dialog').close();checkDraft=null;renderDaily.latest=null;++requestNo;++weekRequestNo;$('#daily-week-body').replaceChildren();});
  $('#check-close').onclick=()=>$('#check-dialog').close();
  $('#check-save').onclick=()=>{
   if(!checkDraft||pending)return;
@@ -71,8 +74,17 @@ function recordLine(r){
  const batch=data.batches.find(b=>b.id===r.batch_id),barn=r.barn_number?String(r.barn_number)+t('barn'):data.barns.find(b=>b.id===batch?.barn_id)?.name||t('unassigned');
  return `<article class="review-event"><div><strong>${esc(barn)}</strong><span>${esc(batch?.name||r.legacy_batch||t('unassigned'))}</span>${movementNote(r)?`<small>${esc(movementNote(r))}</small>`:''}</div><strong class="${r.type==='death'?'warning-text':''}">${esc(t(r.type))} ${fmt(r.quantity,0)}</strong><div class="review-actions">${recordActions('movements',r)}</div></article>`;
 }
+async function renderDailyWeek(){
+ const on=$('#review-date')?.value||today(),ticket=++weekRequestNo;if(!data||!me)return;
+ try{
+  const report=await api('/api/daily-week-overview?date='+encodeURIComponent(on));
+  if(ticket!==weekRequestNo||!data||!me||on!==$('#review-date').value)return;
+  $('#daily-week-body').innerHTML=`<p class="daily-week-range">${esc(report.start)} ～ ${esc(report.end)}</p><table class="daily-week-table"><thead><tr><th scope="col">${t('dailyWeekDate')}</th>${['death','sale','cull'].map(k=>`<th scope="col">${t(k)}</th>`).join('')}</tr></thead><tbody>${report.days.map(row=>`<tr><th scope="row"><button type="button" data-week-day="${esc(row.date)}" ${row.date===on?'aria-current="date"':''}>${esc(row.date.slice(5).replace('-','/'))}</button></th>${['death','sale','cull'].map(k=>`<td class="${k==='death'?'daily-week-death':''}">${row.count?fmt(row.totals[k],0):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ }catch(e){if(ticket===weekRequestNo)$('#daily-week-body').innerHTML=`<p class="form-error">${esc(messageError(e))}</p>`;}
+}
 async function renderDaily({reveal=false}={}){
  const on=$('#review-date')?.value||today(),ticket=++requestNo;if(!data)return;
+ if($('#daily-week')?.open)renderDailyWeek();
  try{
   if(on!==data.daily_review?.date){renderDaily.latest=null;preserveBox('review-body',`<p>${t('weeklyLoading')}</p>`);}
   const report=on===data.daily_review?.date?data.daily_review:await api('/api/daily-review?date='+encodeURIComponent(on));if(ticket!==requestNo||!data)return;

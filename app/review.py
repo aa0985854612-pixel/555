@@ -42,6 +42,20 @@ def daily_review(data, on):
         'counts':{status:sum(r['status']==status for r in rows) for status in ('no_deaths','death_recorded','not_reported','unresolved')}}
 
 
+def daily_week_overview(data, on):
+    """Seven calendar days ending on the selected date, using daily review's sources."""
+    end = day(on)
+    events = list({r['id']: r for r in source_history(data, 'movements') + data['movements']}.values())
+    rows = []
+    for offset in range(6, -1, -1):
+        date = (end - timedelta(days=offset)).isoformat()
+        dated = [r for r in events if r.get('date') == date]
+        rows.append({'date': date, 'count': len(dated),
+                     'totals': {typ: sum(r['quantity'] for r in dated if r['type'] == typ)
+                                for typ in ('death', 'sale', 'cull')}})
+    return {'start': rows[0]['date'], 'end': on, 'days': rows}
+
+
 def check_coverage(data, ids, start, end):
     """Count batch-days without expanding long date ranges or inventing zero deaths.
 

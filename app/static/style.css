@@ -24,6 +24,7 @@ a { color: var(--navy); }
 .home-report-shortcut a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--navy); text-decoration: none; font-size: .9rem; font-weight: 600; }
 .home-report-shortcut a:hover { background: #edf1f7; }
 .home-report-shortcut a:focus-visible { outline: 3px solid #92abc9; outline-offset: 3px; }
+.daily-week-range{font-size:.85rem;color:#526177;margin:8px 0}.daily-week-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem}.daily-week-table th,.daily-week-table td{padding:7px 2px;text-align:center;border-bottom:1px solid #e3e7ee}.daily-week-table th:first-child{width:29%}.daily-week-table button{border:0;background:transparent;color:#234f83;font:inherit;font-weight:700;min-height:36px;padding:3px 6px}.daily-week-table button[aria-current=date]{text-decoration:underline}#workspace .daily-week-table td.daily-week-death{color:#a43142;font-weight:700}
 header { min-height: 70px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 28px; position: sticky; top: 0; z-index: 30; }
 .brand { text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 1.12rem; font-weight: 760; white-space: nowrap; }
 .brand-icon { display: grid; place-items: center; background: var(--navy); color: #fff; border-radius: 11px; width: 36px; height: 38px; font-family: Georgia, serif; font-size: 25px; }
