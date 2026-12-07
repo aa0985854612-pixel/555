@@ -23,9 +23,10 @@ Object.assign(words,{
 });
 const base={build,clickAction,translate,enter,refresh,selections};
 let selectionStatus='active',selectionData=null,selectionTask=null;
-let report=null,reportUser=null,serial=0,printing=false,title=null,pdfCache=null,pdfTask=null,previewURLs=[];
+let report=null,reportUser=null,serial=0,printing=false,title=null,pdfCache=null,pdfTask=null,previewURLs=[],bulkSerial=0,bulkWorking=false;
 Object.assign(words,{weeklyContinue:['續','tiếp'],weeklyActualPreview:['A4列印預覽（與下載PDF相同）','Xem trước in A4 (giống PDF tải xuống)'],weeklyScreenDetails:['查看完整畫面明細','Xem chi tiết trên màn hình']});
 Object.assign(words,{weeklyDownloadImage:['下載第一張 PNG 圖片','Tải ảnh PNG trang đầu'],weeklyImageMaking:['正在產生圖片…','Đang tạo ảnh…']});
+Object.assign(words,{weeklyAllImages:['一鍵下載全部飼養中批次（PNG）','Tải ảnh tất cả lứa đang nuôi (PNG)'],weeklyAllProgress:['正在整理 {current}/{total}：{name}，請稍候…','Đang tạo {current}/{total}: {name}…'],weeklyAllFailed:['下載未完成，請重試。批次：{name}','Tải chưa xong, vui lòng thử lại. Lứa: {name}'],weeklyAllDone:['已下載 {total} 個飼養中批次。','Đã tải {total} lứa đang nuôi.']});
 Object.assign(words,{weeklyLatestFeedType:['料別','Loại cám'],weeklySales:['售出數（隻）','Số xuất bán (con)'],weeklyPaperSale:['售出數','Số xuất bán']});
 function clearPDF(){pdfCache=null;pdfTask=null;previewURLs.forEach(u=>URL.revokeObjectURL(u));previewURLs=[];el('weekly-a4-preview')?.replaceChildren();}
 async function ensurePDF(){
@@ -51,7 +52,7 @@ Object.assign(words,{
  endedRecords:['已結束紀錄','Lứa đã kết thúc']
 });
 function selectableBatches(){return (data?.batches||[]).filter(b=>b.status===selectionStatus);}
-function updateHeader(){el('weekly-title').textContent=t(selectionStatus==='ended'?'weeklyEndedTitle':'weeklyReport');el('weekly-generate').disabled=!selectableBatches().length;}
+function updateHeader(){el('weekly-title').textContent=t(selectionStatus==='ended'?'weeklyEndedTitle':'weeklyReport');el('weekly-generate').disabled=!selectableBatches().length;el('weekly-all-images').disabled=bulkWorking||!(data?.batches||[]).some(b=>b.status==='active');}
 function resetReport(){serial++;clearPDF();report=null;reportUser=null;el('weekly-sheet-body').replaceChildren();el('weekly-export-actions').hidden=true;resetPrint();}
 function chosen(){return selectableBatches().find(b=>(b._cohort_key||b.name+'|'+b.entry_date)===el('weekly-cohort').value);}
 function syncCohorts(preferred=el('weekly-cohort').value){
@@ -295,6 +296,34 @@ async function downloadFirstImage(){
   if(me?.id===user&&report===original)el('weekly-error').textContent=t('weeklyFailure');
  }finally{button.disabled=false;}
 }
+async function downloadAllImages(){
+ if(bulkWorking||!me||!data)return;
+ const user=me.id,language=lang,ticket=++bulkSerial,button=el('weekly-all-images');
+ const keys=[...new Set(data.batches.filter(b=>b.status==='active').map(b=>b._cohort_key||b.name+'|'+b.entry_date))];
+ if(!keys.length){el('weekly-all-status').textContent=t('weeklyNoActive');return;}
+ bulkWorking=true;button.disabled=true;let current='';
+ const valid=()=>ticket===bulkSerial&&me?.id===user&&lang===language&&el('weekly-report-dialog').open;
+ try{
+  const zip=new WeeklyImageZip(),used=new Set();
+  for(let i=0;i<keys.length;i++){
+   current=keys[i];el('weekly-all-status').textContent=t('weeklyAllProgress').replace('{current}',i+1).replace('{total}',keys.length).replace('{name}',current.split('|')[0]);
+   const query=new URLSearchParams({cohort:current,all_records:'1',batch_status:'active'});
+   const result=await api('/api/weekly-report?'+query);if(!valid())return;
+   const previous=report;let model;
+   try{report=result;model=pdfModel();}finally{report=previous;}
+   const image=await window.weeklyPdf(model,{firstPageOnly:true});if(!valid())return;
+   if(!(image instanceof Blob)||image.type!=='image/png')throw new Error('weekly_image_unavailable');
+   const base=(result.name+'_'+result.barns.join('-')).replace(/[\\/:*?"<>|\r\n]/g,'-').trim()||'批次';
+   let filename=base+'.png',n=2;while(used.has(filename))filename=base+'_'+(n++)+'.png';used.add(filename);
+   await zip.add(filename,image);if(!valid())return;
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  const blob=zip.finish(),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='肉豬紀錄表_飼養中_'+today()+'.zip';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  el('weekly-all-status').textContent=t('weeklyAllDone').replace('{total}',keys.length);
+ }catch(error){if(valid())el('weekly-all-status').textContent=t('weeklyAllFailed').replace('{name}',current.split('|')[0]);}
+ finally{bulkWorking=false;if(el('weekly-all-images'))el('weekly-all-images').disabled=!(data?.batches||[]).some(b=>b.status==='active');}
+}
 function markup(compact=false){
  const r=report,blocks=[];
  for(const page of panels())for(const ws of page){blocks.push(`<section class="weekly-block"><div class="weekly-table-wrap"><table class="weekly-table"><thead><tr><th>${safe(cycleTitle())}</th>${ws.map(w=>`<th>${safe(weekHeading(w,compact))}</th>`).join('')}</tr></thead><tbody><tr class="weekly-starts"><th>${t('weeklyStarts')}</th>${ws.map(w=>`<td>${safe(shortDate(w))}</td>`).join('')}</tr>${metrics.map(k=>`<tr class="weekly-${k}"><th>${t(compact?paperMetricKey[k]:metricKey[k])}</th>${ws.map(w=>`<td>${k==='feed_orders'?feedCell(w):blankWeek(w)?'':k==='sale'?saleValues(w.events):amount(w.values[k],k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`);}
@@ -325,15 +354,15 @@ async function printSheet(){
 build=()=>{
  base.build();el('stats-filter').closest('.card').insertAdjacentHTML('beforeend',`<div class="weekly-entry"><button type="button" id="open-weekly-report">${txt('weeklyOpen')}</button><p class="hint">${txt('weeklyBasis')}</p></div>`);
  el('movement-form').insertAdjacentHTML('afterend',`<div class="weekly-entry"><button type="button" id="open-daily-weekly-report">${txt('weeklyOpen')}</button></div>`);
- document.body.insertAdjacentHTML('beforeend',`<dialog id="weekly-report-dialog" aria-labelledby="weekly-title"><div class="weekly-toolbar"><div class="section-row"><h2 id="weekly-title">${txt('weeklyReport')}</h2><button type="button" id="weekly-close">${txt('reportClose')}</button></div><form id="weekly-report-form"><div class="grid"><label>${txt('weeklyBatch')}<select id="weekly-cohort" required></select></label><label>${txt('barn')}<select id="weekly-barn"></select></label></div><p class="hint">${txt('weeklyBasis')}</p><button type="submit" id="weekly-generate" class="primary">${txt('weeklyMake')}</button><p id="weekly-error" role="status"></p></form><div id="weekly-export-actions" class="actions" hidden><button type="button" id="weekly-image" class="primary">${txt('weeklyDownloadImage')}</button><button type="button" id="weekly-print">${txt('weeklyDownloadPDF')}</button><button type="button" id="weekly-browser-print">${txt('weeklyBrowserPrint')}</button></div></div><p class="weekly-archive-link"><button type="button" id="weekly-ended-records">${txt('endedRecords')}</button></p><p class="weekly-export-hint hint">${txt('weeklyPDFHint')}</p><div id="weekly-a4-preview" aria-live="polite"></div><div id="weekly-sheet-body"></div></dialog><div id="weekly-print-root"></div>`);
- el('open-weekly-report').onclick=openWeekly;el('weekly-cohort').onchange=()=>syncBarns();el('weekly-report-form').onsubmit=generate;el('weekly-image').onclick=downloadFirstImage;el('weekly-print').onclick=downloadPDF;el('weekly-browser-print').onclick=printSheet;el('weekly-close').onclick=()=>el('weekly-report-dialog').close();el('weekly-report-dialog').addEventListener('close',()=>{serial++;clearPDF();report=null;reportUser=null;el('weekly-generate').disabled=false;resetPrint();});
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="weekly-report-dialog" aria-labelledby="weekly-title"><div class="weekly-toolbar"><div class="section-row"><h2 id="weekly-title">${txt('weeklyReport')}</h2><button type="button" id="weekly-close">${txt('reportClose')}</button></div><form id="weekly-report-form"><div class="grid"><label>${txt('weeklyBatch')}<select id="weekly-cohort" required></select></label><label>${txt('barn')}<select id="weekly-barn"></select></label></div><p class="hint">${txt('weeklyBasis')}</p><button type="submit" id="weekly-generate" class="primary">${txt('weeklyMake')}</button><p id="weekly-error" role="status"></p></form><div class="weekly-all-actions"><button type="button" id="weekly-all-images">${txt('weeklyAllImages')}</button><p id="weekly-all-status" role="status" aria-live="polite"></p></div><div id="weekly-export-actions" class="actions" hidden><button type="button" id="weekly-image" class="primary">${txt('weeklyDownloadImage')}</button><button type="button" id="weekly-print">${txt('weeklyDownloadPDF')}</button><button type="button" id="weekly-browser-print">${txt('weeklyBrowserPrint')}</button></div></div><p class="weekly-archive-link"><button type="button" id="weekly-ended-records">${txt('endedRecords')}</button></p><p class="weekly-export-hint hint">${txt('weeklyPDFHint')}</p><div id="weekly-a4-preview" aria-live="polite"></div><div id="weekly-sheet-body"></div></dialog><div id="weekly-print-root"></div>`);
+ el('open-weekly-report').onclick=openWeekly;el('weekly-all-images').onclick=downloadAllImages;el('weekly-cohort').onchange=()=>syncBarns();el('weekly-report-form').onsubmit=generate;el('weekly-image').onclick=downloadFirstImage;el('weekly-print').onclick=downloadPDF;el('weekly-browser-print').onclick=printSheet;el('weekly-close').onclick=()=>el('weekly-report-dialog').close();el('weekly-report-dialog').addEventListener('close',()=>{serial++;bulkSerial++;clearPDF();report=null;reportUser=null;el('weekly-generate').disabled=false;resetPrint();});
  el('open-daily-weekly-report').onclick=openWeekly;
  el('weekly-ended-records').onclick=()=>{el('weekly-report-dialog').close();document.dispatchEvent(new CustomEvent('pigledger:ended-open'));};
  for(const event of ['input','change'])el('weekly-report-form').addEventListener(event,()=>{serial++;clearPDF();report=null;reportUser=null;el('weekly-sheet-body').replaceChildren();el('weekly-export-actions').hidden=true;el('weekly-generate').disabled=false;el('weekly-error').textContent='';if(event==='change'&&chosen())queueMicrotask(()=>generate({preventDefault(){}}));});
 };
 document.addEventListener('pigledger:weekly-open',event=>openWeekly(event.detail||{}));
 window.addEventListener('afterprint',resetPrint);
-document.addEventListener('pigledger:logout',()=>{serial++;clearPDF();report=null;reportUser=null;if(el('weekly-report-dialog').open)el('weekly-report-dialog').close();el('weekly-sheet-body').replaceChildren();resetPrint();});
+document.addEventListener('pigledger:logout',()=>{serial++;bulkSerial++;clearPDF();report=null;reportUser=null;if(el('weekly-report-dialog').open)el('weekly-report-dialog').close();el('weekly-sheet-body').replaceChildren();resetPrint();});
 translate=()=>{base.translate();if(data&&el('weekly-report-dialog')?.open){const barn=el('weekly-barn').value;syncCohorts();syncBarns(barn);updateHeader();}render();};
 function syncOpenReport(){
  if(!me||!data||!el('weekly-report-dialog')?.open)return Promise.resolve();
