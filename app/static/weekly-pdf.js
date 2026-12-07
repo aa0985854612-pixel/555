@@ -1,13 +1,13 @@
 'use strict';
 /* One A4: keep the weekly tables readable; use one shared note font and rhythm. */
 const WEEKLY_PDF_WIDTH=595.28,WEEKLY_PDF_HEIGHT=841.89,WEEKLY_PDF_SCALE=5.5;
-window.weeklyPdf = async function(model) {
+window.weeklyPdf = async function(model,options={}) {
  const PW=WEEKLY_PDF_WIDTH,PH=WEEKLY_PDF_HEIGHT,SCALE=WEEKLY_PDF_SCALE,M=24,W=PW-2*M;
  if(model.nancyTemplate){
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const scale=ios?WEEKLY_PDF_SCALE:/Android/i.test(navigator.userAgent)?7:7.5;
-  try{return await renderNancyWeeklyPdf(model,scale);}
-  catch(error){if(scale===WEEKLY_PDF_SCALE)throw error;return renderNancyWeeklyPdf(model,WEEKLY_PDF_SCALE);}
+  try{return await renderNancyWeeklyPdf(model,scale,options);}
+  catch(error){if(scale===WEEKLY_PDF_SCALE)throw error;return renderNancyWeeklyPdf(model,WEEKLY_PDF_SCALE,options);}
  }
  const family='-apple-system, BlinkMacSystemFont, "Noto Sans CJK TC", "Noto Sans TC", sans-serif';
  await document.fonts.ready;
@@ -191,7 +191,7 @@ window.weeklyPdf = async function(model) {
   model.totals.forEach((pair,i)=>{const x=M+i*totalW;box(x,y,totalW,30);text(pair[0],x+4,y+3,totalW-8,7,false,'left',true);text(pair[1],x+4,y+15,totalW-8,10,true,'left',true,false,model.total_colors?.[i]);});y+=36;
  }
  text(model.cumulative,M,y,W,8.5,true);y+=wrap(model.cumulative,W,8.5,true).length*10.625+5;text(model.legend,M,y,W,footerFont);
- return weeklyCanvasPdf(canvas);
+ const result=await weeklyCanvasPdf(canvas);return options.firstPageOnly?result.firstPageImage:result;
 };
 
 async function weeklyCanvasPdf(canvas){
@@ -225,7 +225,7 @@ async function weeklyCanvasPdf(canvas){
 }
 
 // Coordinates follow the original print grid with the two source pages joined.
-async function renderNancyWeeklyPdf(model,scale){
+async function renderNancyWeeklyPdf(model,scale,options={}){
  const template=new Image();
  template.src='/weekly-nancy-template.png';
  await Promise.all([template.decode(),document.fonts.ready]);
@@ -554,6 +554,11 @@ async function renderNancyWeeklyPdf(model,scale){
  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineJoin='miter';ctx.stroke();
  ctx.strokeStyle=black;ctx.lineWidth=1.8;ctx.stroke();
 
+ if(options.firstPageOnly){
+  const image=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('weekly_image_failed')),'image/png'));
+  canvas.width=canvas.height=1;
+  return image;
+ }
 
  // A second A4 carries the supporting entries, including records beyond 32 weeks.
  const detailCanvas=document.createElement('canvas');
