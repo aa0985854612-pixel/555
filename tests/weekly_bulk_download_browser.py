@@ -32,6 +32,11 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in names:
      png=archive.read(name);im=Image.open(io.BytesIO(png));assert im.format=='PNG' and im.width>=4000 and im.height>=6000,(name,im.size)
     assert archive.read('批次甲_1棟-2棟.png')==single_data
+   # An emulated iPad and a desktop browser must use the same bundled face,
+   # regardless of which system fonts either device would otherwise expose.
+   measure='''async () => {const text='肉豬紀錄表 飼料量 5棟 王曉華';await loadWeeklyFonts({text});const c=document.createElement('canvas').getContext('2d');c.font='700 18px "PigRecordSerif"';return {width:c.measureText(text).width,loaded:[...document.fonts].filter(f=>f.family==='PigRecordSerif'&&f.weight==='700'&&f.status==='loaded').length}}'''
+   baseline=page.evaluate(measure);ipad=browser.new_page(user_agent='Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1');ipad.goto(f'http://127.0.0.1:{server.server_port}');other=ipad.evaluate(measure)
+   assert baseline['loaded'] and other['loaded'] and abs(baseline['width']-other['width'])<0.01,(baseline,other);ipad.close()
    downloads=[];page.on('download',lambda d:downloads.append(d))
    def fail_one(route):
     if parse_qs(urlsplit(route.request.url).query).get('cohort',[''])[0]=='批次乙|2026-07-17':route.fulfill(status=503,content_type='application/json',body='{"error":"unavailable"}')
