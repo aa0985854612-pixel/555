@@ -86,8 +86,8 @@ with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{'FEED_ORDERS_AR
    assert [d['text'] for d in reminders].count('豬隻秤重')==2
    assert [d['text'] for d in reminders].count('安排空白料')==1
    assert [d['text'] for d in reminders].count('開始出豬')==2
-   assert all('PigRecordSerif' in draw['font'] for draw in colours)
-   assert page.evaluate('''() => [...document.fonts].some(f => f.family === 'PigRecordSerif' && f.weight === '700' && f.status === 'loaded')''')
+   assert all('PigRecordSans' in draw['font'] and 'PigRecordSerif' in draw['font'] for draw in colours)
+   assert page.evaluate('''() => ['PigRecordSans','PigRecordSerif'].every(name => [...document.fonts].some(f => f.family === name && f.weight === '700' && f.status === 'loaded'))''')
    assert {'牧場：嘉得','豬源：殷慶盛','肉豬批號：WHITEBOARD-DEMO','入場頭數：100 頭'} <= {draw['text'] for draw in colours}
    feed_fonts={d['font'] for d in colours if d['text'].startswith('+') and 355<d['y']<680}
    assert len(feed_fonts)==1 and next(iter(feed_fonts)).startswith(('700 ', '800 ', 'bold ')),feed_fonts

@@ -1,22 +1,23 @@
 'use strict';
 /* One A4: keep the weekly tables readable; use one shared note font and rhythm. */
 const WEEKLY_PDF_WIDTH=595.28,WEEKLY_PDF_HEIGHT=841.89,WEEKLY_PDF_SCALE=5.5;
-// Use one bundled Traditional Chinese typeface on every device. The font is
-// split by Unicode range so a report only downloads the glyphs it needs.
-const WEEKLY_FONT='PigRecordSerif';
-const WEEKLY_FONT_RANGES={base:'U+0000-33FF,U+E000-FFFF',hangul:'U+A000-DFFF',exta:'U+3400-4DFF',cjk1a:'U+4E00-5FFF',cjk1b:'U+6000-6FFF',cjk2a:'U+7000-7FFF',cjk2b:'U+8000-8FFF',cjk3:'U+9000-9FFF',extra:'U+10000-10FFFF'};
+// Match the reference: bold Traditional Chinese sans, with serif numerals.
+// Split Unicode ranges so a report downloads only the glyphs it needs.
+const WEEKLY_SANS='PigRecordSans',WEEKLY_SERIF='PigRecordSerif';
+const WEEKLY_SANS_RANGES={exta:'U+3400-4DFF',cjk1a:'U+4E00-5FFF',cjk1b:'U+6000-6FFF',cjk2a:'U+7000-7FFF',cjk2b:'U+8000-8FFF',cjk3:'U+9000-9FFF',compat:'U+F900-FAFF',extra:'U+10000-10FFFF'};
+const WEEKLY_SERIF_RANGES={base:'U+0000-33FF,U+E000-FFFF',hangul:'U+A000-DFFF',extra:'U+10000-10FFFF'};
 let weeklyFontsRegistered=false,weeklyFontFaces=[];
 async function loadWeeklyFonts(model){
  if(!weeklyFontsRegistered){
-  for(const [style,weight] of [['regular','400'],['bold','700']])for(const [part,unicodeRange] of Object.entries(WEEKLY_FONT_RANGES)){
-   const face=new FontFace(WEEKLY_FONT,`url(/fonts/pig-serif-${style}-${part}.woff2)`,{style:'normal',weight,unicodeRange});
+  for(const [family,prefix,ranges] of [[WEEKLY_SANS,'sans',WEEKLY_SANS_RANGES],[WEEKLY_SERIF,'serif',WEEKLY_SERIF_RANGES]])for(const [style,weight] of [['regular','400'],['bold','700']])for(const [part,unicodeRange] of Object.entries(ranges)){
+   const face=new FontFace(family,`url(/fonts/pig-${prefix}-${style}-${part}.woff2)`,{style:'normal',weight,unicodeRange});
    document.fonts.add(face);weeklyFontFaces.push(face);
   }
   weeklyFontsRegistered=true;
  }
  const fixed='牧場豬源飼料肉批號入頭數日期齡均重保育段棟舍起始淘汰死亡量噸售出週期備註安排秤空白開始率疫苗施打計畫第一次二用藥瓶部分明細各資料整每已未';
  const glyphs=[...new Set(Array.from(JSON.stringify(model)+fixed))].join('');
- try{await Promise.all([document.fonts.load(`400 14px "${WEEKLY_FONT}"`,glyphs),document.fonts.load(`700 14px "${WEEKLY_FONT}"`,glyphs)]);}
+ try{await Promise.all([WEEKLY_SANS,WEEKLY_SERIF].flatMap(family=>['400','700'].map(weight=>document.fonts.load(`${weight} 14px "${family}"`,glyphs))));}
  catch(error){for(const face of weeklyFontFaces)document.fonts.delete(face);weeklyFontFaces=[];weeklyFontsRegistered=false;throw error;}
 }
 window.weeklyPdf = async function(model,options={}) {
@@ -268,7 +269,7 @@ async function renderNancyWeeklyPdf(model,scale,options={}){
  templateCtx.putImageData(pixels,0,0);
  ctx.drawImage(cleanTemplate,62,69,690,1094);
 
- const black='#111111',family='"PigRecordSerif", serif';
+ const black='#111111',family='"PigRecordSans", "PigRecordSerif", serif';
  function drawLines(lines,x,y,width,height,{size=12,align='left',color=black,bold=false}={}){
   if(!lines.length)return;
   size=Math.min(size,(height-2)/(lines.length*1.22));
